@@ -16,38 +16,38 @@ let W = 1280, H = 720, datY = H * 0.8;
 function resize() { W = cvs.width = window.innerWidth; H = cvs.height = window.innerHeight; datY = H * 0.8; }
 window.addEventListener('resize', resize); resize();
 
-const anhList = ["images (1).png", "khingacnhien.png", "khianchuoi.png", "chuoi.png", "shrieker.png", "khivuong.jpg", "khiquan.png", "khithai.png", "khilom.png", "khiha.png", "khikhoi.png", "kiem.png", "snipper.png", "khicuoi.png", "chuoiquan.png", "chuoithai.png", "chuoilom.png", "chuoiha.png", "chuoikhoi.png", "chuoimuiten.png"];
+const anhList = new Array("images (1).png", "khingacnhien.png", "khianchuoi.png", "chuoi.png", "shrieker.png", "khivuong.jpg", "khiquan.png", "khithai.png", "khilom.png", "khiha.png", "khikhoi.png", "kiem.png", "snipper.png", "khicuoi.png", "chuoiquan.png", "chuoithai.png", "chuoilom.png", "chuoiha.png", "chuoikhoi.png", "chuoimuiten.png");
 const tex = anhList.map(src => { const img = new Image(); img.src = src; return img; });
 const nhac = new Audio(); nhac.src = "nhac.mp3"; nhac.loop = true;
-const sfx = ["an", "dau", "boss", "ban", "haha"].map(n => { const a = new Audio(); a.src = n + ".mp3"; return a; });
-const play = i => { try { sfx[i].currentTime = 0; sfx[i].play().catch(()=>{}); } catch(e){} };
+const sfx = new Array("an", "dau", "boss", "ban", "haha").map(n => { const a = new Audio(); a.src = n + ".mp3"; return a; });
+const play = i => { try { sfx.at(i).currentTime = 0; sfx.at(i).play().catch(()=>{}); } catch(e){} };
 
 const keys = {};
 let mouse = { x: 0, y: 0 };
-const gx = [[0.18, 0.34, 0.78], [0.14, 0.28, 0.44, 0.64, 0.82]];
-const dmgCon = [1.5, 1, 1, 1, 1.5], spd = [2.8, 7.5, 3.6, 2.2, 4.2], maxHpCon =;
-const troi = ["#87CEEB", "#FFB278", "#30224A", "#262D48"];
-const c0 = ["#41A52D", "#D7731E", "#2D7DE1"], c1 = ["#55C341", "#F08C2D", "#469BFA"];
+const gx = new Array(new Array(0.18, 0.34, 0.78), new Array(0.14, 0.28, 0.44, 0.64, 0.82));
+const dmgCon = new Array(1.5, 1, 1, 1, 1.5), spd = new Array(2.8, 7.5, 3.6, 2.2, 4.2), maxHpCon = new Array(7, 5, 5, 5, 5);
+const troi = new Array("#87CEEB", "#FFB278", "#30224A", "#262D48");
+const c0 = new Array("#41A52D", "#D7731E", "#2D7DE1"), c1 = new Array("#55C341", "#F08C2D", "#469BFA");
 
 let menu = true, chon2P = false, xemHd = false, endG = 0, lv = 1;
 let khiId = 0, dirK = 1, x1 = W/2, y1 = datY - 50, vy = 0, trenDat = true, cui1 = false;
 let x2 = W*0.8, y2 = datY - 50, vy2 = 0, dir2 = -1, trenDat2 = true;
-let diem = 0, tim = 20, soGai = 3, gai = [], th = { x: 200, y: 0 }, ch = { x: 400, y: -50 };
+let diem = 0, tim = 20, soGai = 3, gai = new Array(), th = { x: 200, y: 0 }, ch = { x: 400, y: -50 };
 let coBoss = false, xoay = false, nn = false, tgNN = 3, goc = 0, daBan = 0, dirB = 1;
 let boss = { x: 0, y: 0, vy: 0, td: true, hp: 67 };
 let vuKhi = 1, danSung = 10, coDanK = false, danTa = { x: 0, y: 0, vx: 0 };
 let con = Array.from({length: 5}, () => ({ x: 0, y: 0, vx: 0, vy: 0, hp: 0 }));
 let cuongNo = false, daNha = false, dotNha = 0, banLo = 0;
 let coBoom = false, boom = { x: 0, y: 0, vx: 0, rot: 0, bounce: 0 };
-let hp1 = 10, hp2 = 10, dan = [];
+let hp1 = 10, hp2 = 10, dan = new Array();
 const clk = Array(18).fill(0);
 let fxStart = 0;
 const now = () => performance.now() / 1000;
-const sec = i => now() - clk[i];
+const sec = i => now() - clk.at(i);
 const rst = i => { clk[i] = now(); };
 
 function getSize(id, targetH) {
-  const img = tex[id];
+  const img = tex.at(id);
   if (!img || !img.complete || !img.naturalWidth) return { w: targetH, h: targetH };
   return { w: img.naturalWidth * (targetH / img.naturalHeight), h: targetH };
 }
@@ -75,10 +75,11 @@ function dau(d) { tim -= d; play(1); rst(10); }
 
 function danh(r, dmg) {
   for (let i = 0; i < 5; i++) {
-    if (con[i].hp > 0) {
+    const c = con.at(i);
+    if (c.hp > 0) {
       const sz = getSize(6 + i, hC());
-      if (hitBox(r, { x: con[i].x - sz.w/2, y: con[i].y - sz.h/2, w: sz.w, h: sz.h })) {
-        con[i].hp--; play(1);
+      if (hitBox(r, { x: c.x - sz.w/2, y: c.y - sz.h/2, w: sz.w, h: sz.h })) {
+        c.hp--; play(1);
         if (dmg === 7) return true;
       }
     }
@@ -114,13 +115,13 @@ function chem2P(cAtk, x, y, d, dichBox, getHpDich, setHpDich, cHit) {
 function vaoMan(m) {
   menu = chon2P = xemHd = false; endG = 0; lv = m;
   soGai = lv === 2 ? 5 : (lv === 1 ? 3 : 0);
-  diem = daBan = dotNha = banLo = 0; dan = []; tim = 20; danSung = 10;
+  diem = daBan = dotNha = banLo = 0; dan = new Array(); tim = 20; danSung = 10;
   vy = vy2 = goc = 0; dirB = dirK = 1; dir2 = -1; tgNN = 3;
   trenDat = trenDat2 = true; xoay = nn = daNha = coDanK = coBoom = cuongNo = cui1 = false;
   coBoss = (lv === 3 || lv === 4); boss.hp = (lv === 4 ? 17 : 67);
   hp1 = hp2 = 10; con.forEach(c => c.hp = 0); khiId = 0;
-  sfx[4].pause(); sfx[4].currentTime = 0;
-  gai = Array.from({length: soGai}, (_, i) => ({ x: W * gx[lv - 1][i], y: datY - 30 }));
+  sfx.at(4).pause(); sfx.at(4).currentTime = 0;
+  gai = Array.from({length: soGai}, (_, i) => ({ x: W * gx.at(lv - 1).at(i), y: datY - 30 }));
   x1 = lv >= 4 ? W * 0.20 : W / 2; y1 = datY - hC() / 2;
   x2 = W * 0.80; y2 = datY - hC() / 2;
   th.x = 50 + Math.random() * Math.max(1, W - 150); th.y = datY - hC() * 0.5;
@@ -141,16 +142,16 @@ window.addEventListener('mousedown', e => {
   const nuts = getNuts();
   if (menu) {
     if (!chon2P) {
-      if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts[0])) vaoMan(1);
-      else if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts[1])) vaoMan(3);
-      else if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts[2])) chon2P = true;
+      if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts.at(0))) vaoMan(1);
+      else if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts.at(1))) vaoMan(3);
+      else if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts.at(2))) chon2P = true;
     } else {
-      if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts[0])) vaoMan(4);
-      else if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts[1])) vaoMan(5);
-      else if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts[2])) chon2P = false;
+      if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts.at(0))) vaoMan(4);
+      else if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts.at(1))) vaoMan(5);
+      else if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts.at(2))) chon2P = false;
     }
   } else if (endG) {
-    sfx[4].pause(); sfx[4].currentTime = 0;
+    sfx.at(4).pause(); sfx.at(4).currentTime = 0;
     endG = 0; menu = true; chon2P = false; cui1 = false; dirK = 1; khiId = 0;
   }
 });
@@ -227,10 +228,10 @@ function update() {
         boss.x += dirB * 3.4; boss.y += (boss.vy += 0.8); boss.td = false;
         for (const b of bucs) {
           const curYB = boss.y + bsz.h / 2;
-          if (boss.vy >= 0 && prevYB <= b.y + 12 && curYB >= b.y && boss.x + bsz.w*0.28 >= b.x && boss.x - bsz.w*0.28 <= b.x + b.w) {
-            boss.y = b.y - bsz.h / 2; boss.vy = 0; boss.td = true;
-          }
-        }
+if (boss.vy >= 0 && prevYB <= b.y + 12 && curYB >= b.y && boss.x + bsz.w0.28 >= b.x && boss.x - bsz.w0.28 <= b.x + b.w) {
+boss.y = b.y - bsz.h / 2; boss.vy = 0; boss.td = true;
+}
+}
 if (boss.y >= datY - bsz.h / 2) { boss.y = datY - bsz.h / 2; boss.vy = 0; boss.td = true; }
 boss.x = Math.max(bsz.w/2, Math.min(W - bsz.w/2, boss.x));
 const bossBox = padBox({x:boss.x-bsz.w/2,y:boss.y-bsz.h/2,w:bsz.w,h:bsz.h}, 20);
@@ -302,27 +303,32 @@ if (sec(1) >= (lv === 2 ? 5 : 3)) { coBoss = false; th.x = 50 + Math.random() * 
 dirB = x1 >= boss.x ? 1 : -1;
 const conSong = con.filter(c => c.hp > 0).length;
 if (boss.hp <= 0 && conSong > 0 && !cuongNo) { cuongNo = true; con.forEach(c => c.vx *= 2); }
-for (let i = 0; i < 5; i++) if (con[i].hp > 0) {
-if ((i === 2 || cuongNo) && con[i].y >= datY - hc * 0.5) con[i].vy = cuongNo ? -23.5 : -16.5;
-con[i].x += con[i].vx;
-if (i === 2 || cuongNo) con[i].y += (con[i].vy += 0.7);
-if (con[i].y > datY - hc * 0.5) { con[i].y = datY - hc * 0.5; con[i].vy = 0; }
-if (con[i].x < 40 || con[i].x > W - 40) con[i].vx = -con[i].vx;
+for (let i = 0; i < 5; i++) {
+const ci = con.at(i);
+if (ci.hp > 0) {
+if ((i === 2 || cuongNo) && ci.y >= datY - hc * 0.5) ci.vy = cuongNo ? -23.5 : -16.5;
+ci.x += ci.vx;
+if (i === 2 || cuongNo) ci.y += (ci.vy += 0.7);
+if (ci.y > datY - hc * 0.5) { ci.y = datY - hc * 0.5; ci.vy = 0; }
+if (ci.x < 40 || ci.x > W - 40) ci.vx = -ci.vx;
 const csz = getSize(6 + i, hc);
-if (hitBox(bK, padBox({x:con[i].x-csz.w/2,y:con[i].y-csz.h/2,w:csz.w,h:csz.h}, 12)) && sec(6) >= 1) {
-dau(cuongNo ? 2 : dmgCon[i]); rst(6);
+if (hitBox(bK, padBox({x:ci.x-csz.w/2,y:ci.y-csz.h/2,w:csz.w,h:csz.h}, 12)) && sec(6) >= 1) {
+dau(cuongNo ? 2 : dmgCon.at(i)); rst(6);
 }
 }
-if (con[3].hp > 0) {
+}
+const c3 = con.at(3);
+if (c3.hp > 0) {
 if (sec(11) >= 3) { rst(11); banLo = cuongNo ? 5 : 1; }
 if (banLo > 0 && sec(13) >= 0.12) {
-rst(13); banLo--; const d = x1 >= con[3].x ? 1 : -1;
-banDan(19, con[3].x + d * 40, con[3].y, d * 13, 28, cuongNo ? 1.5 : 0.5, false);
+rst(13); banLo--; const d = x1 >= c3.x ? 1 : -1;
+banDan(19, c3.x + d * 40, c3.y, d * 13, 28, cuongNo ? 1.5 : 0.5, false);
 }
 }
-if (con[4].hp > 0 && !coBoom && sec(12) >= 2.2) {
-rst(12); coBoom = true; const d = x1 >= con[4].x ? 1 : -1;
-boom = { x: con[4].x + d * 45, y: con[4].y, vx: d * 12, rot: 0, bounce: 0 };
+const c4 = con.at(4);
+if (c4.hp > 0 && !coBoom && sec(12) >= 2.2) {
+rst(12); coBoom = true; const d = x1 >= c4.x ? 1 : -1;
+boom = { x: c4.x + d * 45, y: c4.y, vx: d * 12, rot: 0, bounce: 0 };
 }
 if (coBoom) {
 boom.x += boom.vx; boom.rot += 0.31;
@@ -335,7 +341,7 @@ if (daNha && !conSong) { daNha = false; daBan = 0; rst(3); }
 if (boss.hp > 0 && !daNha && ((dotNha === 0 && sec(1) >= 2) || (dotNha > 0 && dotNha < 3 && daBan >= 3))) {
 daNha = true; dotNha++; rst(11); rst(12);
 for (let i = 0; i < 5; i++) {
-con[i] = { x: Math.max(50, Math.min(W - 50, boss.x + dirB * (70 + i * 55))), y: datY - hc * 0.5, vx: (i % 2 ? 1 : -1) * spd[i], vy: 0, hp: maxHpCon[i] };
+con[i] = { x: Math.max(50, Math.min(W - 50, boss.x + dirB * (70 + i * 55))), y: datY - hc * 0.5, vx: (i % 2 ? 1 : -1) * spd.at(i), vy: 0, hp: maxHpCon.at(i) };
 }
 } else if (boss.hp > 0 && !daNha && sec(3) >= 0.8) {
 daBan++; play(3); banDan(3, boss.x, datY - 45, dirB * 14, hc * 0.35, 1, true, '#000'); rst(3);
@@ -357,7 +363,7 @@ if (tim <= 0) { tim = 0; endG = 2; fxStart = now(); nn = false; cui1 = false; nh
 }
 }
 function drawSpr(id, x, y, h, dir = 1, rot = 0, scaleY = 1, tint = null) {
-const img = tex[id]; if (!img || !img.complete || !img.naturalWidth) return;
+const img = tex.at(id); if (!img || !img.complete || !img.naturalWidth) return;
 const sz = getSize(id, h);
 ctx.save();
 ctx.translate(x, y);
@@ -384,7 +390,7 @@ ctx.fillStyle = col; ctx.fillText(s, x, y);
 function draw() {
 ctx.save();
 if (!menu && !endG && !xemHd && sec(10) < 0.18) ctx.translate((Math.random()-0.5)*12, (Math.random()-0.5)*12);
-ctx.fillStyle = (menu || lv >= 4) ? '#87CEEB' : troi[Math.min(lv - 1, 3)];
+ctx.fillStyle = (menu || lv >= 4) ? '#87CEEB' : troi.at(Math.min(lv - 1, 3));
 ctx.fillRect(0, 0, W, H);
 ctx.fillStyle = '#866043'; ctx.fillRect(0, datY + 40, W, H - datY - 40);
 ctx.fillStyle = '#56B000'; ctx.fillRect(0, datY, W, 40);
@@ -392,12 +398,12 @@ const hc = hC();
 if (menu) {
 drawTxt("MONKEY EAT BANANA", W / 2, H * 0.22, 68, '#FFDC28', 5, '#6E3200', 'center', true);
 const nuts = getNuts();
-const labels = chon2P ? ["CO-OP (VS KHI VUONG)", "PVP (2 DOI)", "QUAY LAI"] : ["CHOI (TU LEVEL 1)", "THU NGHIEM (BOSS LEVEL)", "2 PLAYERS"];
+const labels = chon2P ? new Array("CO-OP (VS KHI VUONG)", "PVP (2 DOI)", "QUAY LAI") : new Array("CHOI (TU LEVEL 1)", "THU NGHIEM (BOSS LEVEL)", "2 PLAYERS");
 nuts.forEach((n, i) => {
 const hov = hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, n);
-ctx.fillStyle = hov ? c1[i] : c0[i]; ctx.fillRect(n.x, n.y, n.w, n.h);
+ctx.fillStyle = hov ? c1.at(i) : c0.at(i); ctx.fillRect(n.x, n.y, n.w, n.h);
 ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.strokeRect(n.x, n.y, n.w, n.h);
-drawTxt(labels[i], W / 2, n.y + n.h / 2, 26, '#FFF', 2, '#000', 'center', true);
+drawTxt(labels.at(i), W / 2, n.y + n.h / 2, 26, '#FFF', 2, '#000', 'center', true);
 });
 } else {
 for (const g of gai) {
@@ -429,11 +435,14 @@ else drawSpr(4, th.x + 25, th.y + hc * 0.25, hc * 0.5);
 drawSpr(3, ch.x + 20, ch.y + hc * 0.21, hc * 0.42);
 } else {
 if (boss.hp > 0) { drawSpr(5, boss.x, boss.y, hc * 2, dirB); drawHP(boss.x, boss.y - hc - 20, 160, boss.hp, 67); }
-for (let i = 0; i < 5; i++) if (con[i].hp > 0) {
-const d = con[i].vx >= 0 ? 1 : -1;
-drawSpr(6 + i, con[i].x, con[i].y, hc, d, 0, 1, cuongNo ? 'rgba(255,100,100,0.45)' : null);
-drawHP(con[i].x, con[i].y - hc/2 - 14, 64, con[i].hp, maxHpCon[i]);
-if (!(i === 4 && coBoom)) drawSpr(14 + i, con[i].x + d * 42, con[i].y, 35, d);
+for (let i = 0; i < 5; i++) {
+const ci = con.at(i);
+if (ci.hp > 0) {
+const d = ci.vx >= 0 ? 1 : -1;
+drawSpr(6 + i, ci.x, ci.y, hc, d, 0, 1, cuongNo ? 'rgba(255,100,100,0.45)' : null);
+drawHP(ci.x, ci.y - hc/2 - 14, 64, ci.hp, maxHpCon.at(i));
+if (!(i === 4 && coBoom)) drawSpr(14 + i, ci.x + d * 42, ci.y, 35, d);
+}
 }
 }
 drawSpr(khiId, x1, y1, hc, dirK, 0, cui1 ? 0.5 : 1, (!endG && sec(10) < 0.2) ? 'rgba(255,80,80,0.6)' : null);
@@ -453,26 +462,26 @@ const hudCol = lv === 3 ? '#FFF' : '#000';
 if (lv === 4) { drawTxt(CO-OP: KHI VUONG ${Math.max(0, boss.hp)}/17 HP, W - 20, 32, 24, '#000', 0, '#000', 'right', true); drawTxt("2P hop suc giet Khi Vuong!", W - 20, 62, 22, '#000', 0, '#000', 'right'); }
 else if (lv === 5) { drawTxt("PVP MODE: 2 DOI", W - 20, 64, 24, '#000', 0, '#000', 'right', true); }
 else if (lv < 3) { drawTxt(Level: ${lv}, W - 20, 32, 26, hudCol, 0, '#000', 'right', true); drawTxt(Diem: ${diem}, W - 20, 64, 26, hudCol, 0, '#000', 'right', true); }
-else { drawTxt(BOSS LEVEL | HP: ${Math.max(0, boss.hp)}, W - 20, 32, 26, hudCol, 0, '#000', 'right', true); drawTxt(Vu khi: ${vuKhi === 1 ? 'Kiem' : 'Sung ' + danSung + '/10 [C]'}, W - 20, 64, 24, hudCol, 0, '#000', 'right'); }
+else { drawTxt(BOSS LEVEL | HP: ${Math.max(0, boss.hp)}, W - 20, 32, 26, hudCol, 0, '#000', 'right', true); drawTxt(Vu khi: ${vuKhi === 1 ? 'Kiem' : 'Sung ' + danSung + '/10 (C)'}, W - 20, 64, 24, hudCol, 0, '#000', 'right'); }
 }
-drawTxt("Nhan [E] de xem huong dan phim", 20, H - 25, 20, '#FFF', 2, '#000', 'left');
+drawTxt("Nhan (E) de xem huong dan phim", 20, H - 25, 20, '#FFF', 2, '#000', 'left');
 if (xemHd) {
 ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, H);
 ctx.fillStyle = 'rgba(25,32,48,0.95)'; ctx.fillRect(W/2 - 390, H/2 - 200, 780, 400);
 ctx.lineWidth = 4; ctx.strokeStyle = '#FFD732'; ctx.strokeRect(W/2 - 390, H/2 - 200, 780, 400);
-const lines = [
-"=== HUONG DAN DIEU KHIEN (Nhan [E] de dong) ===",
+const lines = new Array(
+"=== HUONG DAN DIEU KHIEN (Nhan (E) de dong) ===",
 "- Level 1-2: A/D di | W / Space nhay | S cui ne dan",
 "- Level 3 (Boss): A/D di | W nhay | S cui | 1 Kiem | 2 Sung | Space danh | C nap dan",
 "- 2 Players CO-OP: P1 (A/D, W, S chem) & P2 (Mui ten, Xuong chem) cung giet Khi Vuong",
 "- 2 Players PVP: P1 vs P2 danh nhau tren cac bac nhay"
-];
+);
 lines.forEach((l, i) => drawTxt(l, W / 2, H / 2 - 120 + i * 55, 22, i === 0 ? '#FFD732' : '#FFF', 0, '#000', 'center', i === 0));
 }
 if (endG) {
 ctx.restore();
 const thangG = lv === 5 ? endG <= 2 : (lv === 4 ? endG === 3 : endG === 1);
-const bg = tex[thangG ? 2 : 13];
+const bg = tex.at(thangG ? 2 : 13);
 if (bg && bg.complete) ctx.drawImage(bg, 0, 0, W, H);
 ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, H);
 const t = now() - fxStart, sc = thangG ? 1 + 0.06 * Math.sin(t * 5) : 1;
