@@ -2,498 +2,226 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<title>MONKEY EAT BANANA</title>
-<style>
-  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; user-select: none; }
-  canvas { display: block; width: 100vw; height: 100vh; }
-</style>
+<title>KHỈ ĂN CHUỐI</title>
+<style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;user-select:none}canvas{display:block;width:100vw;height:100vh}</style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <script>
-const cvs = document.getElementById('c'), ctx = cvs.getContext('2d');
-let W = 1280, H = 720, datY = H * 0.8;
-function resize() { W = cvs.width = window.innerWidth; H = cvs.height = window.innerHeight; datY = H * 0.8; }
-window.addEventListener('resize', resize); resize();
+const cvs=document.getElementById('c'),ctx=cvs.getContext('2d');
+let W=1280,H=720,datY=H*.8;
+const resize=()=>{W=cvs.width=innerWidth;H=cvs.height=innerHeight;datY=H*.8;};
+addEventListener('resize',resize);resize();
 
-const anhList = new Array("images (1).png", "khingacnhien.png", "khianchuoi.png", "chuoi.png", "shrieker.png", "khivuong.jpg", "khiquan.png", "khithai.png", "khilom.png", "khiha.png", "khikhoi.png", "kiem.png", "snipper.png", "khicuoi.png", "chuoiquan.png", "chuoithai.png", "chuoilom.png", "chuoiha.png", "chuoikhoi.png", "chuoimuiten.png");
-const tex = anhList.map(src => { const img = new Image(); img.src = src; return img; });
-const nhac = new Audio(); nhac.src = "nhac.mp3"; nhac.loop = true;
-const sfx = new Array("an", "dau", "boss", "ban", "haha").map(n => { const a = new Audio(); a.src = n + ".mp3"; return a; });
-const play = i => { try { sfx.at(i).currentTime = 0; sfx.at(i).play().catch(()=>{}); } catch(e){} };
+const anh=["images (1).png","khingacnhien.png","khianchuoi.png","chuoi.png","shrieker.png","khivuong.jpg","khiquan.png","khithai.png","khilom.png","khiha.png","khikhoi.png","kiem.png","snipper.png","khicuoi.png","chuoiquan.png","chuoithai.png","chuoilom.png","chuoiha.png","chuoikhoi.png","chuoimuiten.png"];
+const tex=anh.map(s=>{const i=new Image();i.src=s;return i;});
+const nhac=new Audio("nhac.mp3");nhac.loop=true;
+const sfx=["an","dau","boss","ban","haha"].map(n=>new Audio(n+".mp3"));
+const play=i=>{try{sfx.at(i).currentTime=0;sfx.at(i).play().catch(()=>{});}catch(e){}};
 
-const keys = {};
-let mouse = { x: 0, y: 0 };
-const gx = new Array(new Array(0.18, 0.34, 0.78), new Array(0.14, 0.28, 0.44, 0.64, 0.82));
-const dmgCon = new Array(1.5, 1, 1, 1, 1.5), spd = new Array(2.8, 7.5, 3.6, 2.2, 4.2), maxHpCon = new Array(7, 5, 5, 5, 5);
-const troi = new Array("#87CEEB", "#FFB278", "#30224A", "#262D48");
-const c0 = new Array("#41A52D", "#D7731E", "#2D7DE1"), c1 = new Array("#55C341", "#F08C2D", "#469BFA");
+const keys={},mouse={x:0,y:0};
+const gx=[[.18,.34,.78],[.14,.28,.44,.64,.82]];
+const dmgCon=[1.5,1,1,1,1.5],spd=[2.8,7.5,3.6,2.2,4.2],maxHpCon=[7,5,5,5,5];
+const troi=["#87CEEB","#FFB278","#30224A","#262D48"],c0=["#41A52D","#D7731E","#2D7DE1"],c1=["#55C341","#F08C2D","#469BFA"];
 
-let menu = true, chon2P = false, xemHd = false, endG = 0, lv = 1;
-let khiId = 0, dirK = 1, x1 = W/2, y1 = datY - 50, vy = 0, trenDat = true, cui1 = false;
-let x2 = W*0.8, y2 = datY - 50, vy2 = 0, dir2 = -1, trenDat2 = true;
-let diem = 0, tim = 20, soGai = 3, gai = new Array(), th = { x: 200, y: 0 }, ch = { x: 400, y: -50 };
-let coBoss = false, xoay = false, nn = false, tgNN = 3, goc = 0, daBan = 0, dirB = 1;
-let boss = { x: 0, y: 0, vy: 0, td: true, hp: 67 };
-let vuKhi = 1, danSung = 10, coDanK = false, danTa = { x: 0, y: 0, vx: 0 };
-let con = Array.from({length: 5}, () => ({ x: 0, y: 0, vx: 0, vy: 0, hp: 0 }));
-let cuongNo = false, daNha = false, dotNha = 0, banLo = 0;
-let coBoom = false, boom = { x: 0, y: 0, vx: 0, rot: 0, bounce: 0 };
-let hp1 = 10, hp2 = 10, dan = new Array();
-const clk = Array(18).fill(0);
-let fxStart = 0;
-const now = () => performance.now() / 1000;
-const sec = i => now() - clk.at(i);
-const rst = i => { clk[i] = now(); };
+let menu=1,chon2P=0,xemHd=0,endG=0,lv=1,khiId=0,dirK=1,x1=W/2,y1=datY-50,vy=0,td1=1,cui1=0,x2=W*.8,y2=datY-50,vy2=0,dir2=-1,td2=1;
+let diem=0,tim=20,soGai=3,gai=[],th={x:200,y:0},ch={x:400,y:-50},coBoss=0,xoay=0,nn=0,tgNN=3,goc=0,daBan=0,dirB=1;
+let boss={x:0,y:0,vy:0,td:1,hp:67},vuKhi=1,danSung=10,coDanK=0,danTa={x:0,y:0,vx:0};
+let con=Array.from({length:5},()=>({x:0,y:0,vx:0,vy:0,hp:0})),cuongNo=0,daNha=0,dotNha=0,banLo=0;
+let coBoom=0,boom={x:0,y:0,vx:0,rot:0,bounce:0},hp1=10,hp2=10,dan=[],fxStart=0;
+const clk=Array(18).fill(0),now=()=>performance.now()/1000,sec=i=>now()-clk.at(i),rst=i=>{clk[i]=now();};
 
-function getSize(id, targetH) {
-  const img = tex.at(id);
-  if (!img || !img.complete || !img.naturalWidth) return { w: targetH, h: targetH };
-  return { w: img.naturalWidth * (targetH / img.naturalHeight), h: targetH };
+const getSize=(id,h)=>{const img=tex.at(id);return(!img||!img.complete||!img.naturalWidth)?{w:h,h}:{w:img.naturalWidth*(h/img.naturalHeight),h};};
+const hC=()=>H*.14,wC=()=>getSize(0,hC()).w;
+const getBuc=()=>Array.from({length:5},(_,i)=>({x:W*(.08+i*.18),y:H*(i%2===0?.6:.43),w:210,h:18}));
+const getNut=()=>Array.from({length:3},(_,i)=>({x:W/2-220,y:H*(.38+i*.12),w:440,h:68}));
+const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+const pad=(b,p)=>({x:b.x+p,y:b.y+p,w:Math.max(4,b.w-p*2),h:Math.max(4,b.h-p*2)});
+const dau=d=>{tim-=d;play(1);rst(10);};
+
+function danh(r,dmg){
+  for(let i=0;i<5;i++){const c=con.at(i);if(c.hp>0){const s=getSize(6+i,hC());if(hit(r,{x:c.x-s.w/2,y:c.y-s.h/2,w:s.w,h:s.h})){c.hp--;play(1);if(dmg===7)return 1;}}}
+  if(boss.hp>0){const s=getSize(5,hC()*2);if(hit(r,{x:boss.x-s.w/2,y:boss.y-s.h/2,w:s.w,h:s.h})){boss.hp-=dmg;play(1);return 1;}}
+  return 0;
 }
-const hC = () => H * 0.14;
-const wC = () => getSize(0, hC()).w;
+const banDan=(id,x,y,vx,h,dmg,rx,tint=null)=>{if(dan.length<12)dan.push({id,x,y,vx,h,dmg,rx,rot:0,tint});};
 
-function getBucPvp() {
-  return Array.from({length: 5}, (_, i) => ({
-    x: W * (0.08 + i * 0.18), y: H * (i % 2 === 0 ? 0.60 : 0.43), w: 210, h: 18
-  }));
-}
-function getNuts() {
-  return Array.from({length: 3}, (_, i) => ({
-    x: W / 2 - 220, y: H * (0.38 + i * 0.12), w: 440, h: 68
-  }));
+function chem2P(cAtk,x,y,d,dichBox,getHp,setHp,cHit){
+  if(sec(cAtk)<.25)return;rst(cAtk);
+  const r={x:x+(d>0?10:-125),y:y-45,w:115,h:90};
+  if(lv===5&&getHp()>0&&hit(r,pad(dichBox,20))){setHp(getHp()-1);play(1);rst(cHit);}
+  if(lv===4&&boss.hp>0){const s=getSize(5,hC()*1.45);if(hit(r,pad({x:boss.x-s.w/2,y:boss.y-s.h/2,w:s.w,h:s.h},12)))boss.hp--,play(1);}
 }
 
-function hitBox(a, b) {
-  return a.x < b.x + b.w && a.x + b.w > b.x && a.y < b.y + b.h && a.y + b.h > b.y;
+function vaoMan(m){
+  menu=chon2P=xemHd=endG=0;lv=m;soGai=lv===2?5:(lv===1?3:0);diem=daBan=dotNha=banLo=0;dan=[];tim=20;danSung=10;
+  vy=vy2=goc=0;dirB=dirK=1;dir2=-1;tgNN=3;td1=td2=1;xoay=nn=daNha=coDanK=coBoom=cuongNo=cui1=0;
+  coBoss=(lv===3||lv===4);boss.hp=(lv===4?17:67);hp1=hp2=10;con.forEach(c=>c.hp=0);khiId=0;
+  sfx.at(4).pause();sfx.at(4).currentTime=0;
+  gai=Array.from({length:soGai},(_,i)=>({x:W*gx.at(lv-1).at(i),y:datY-30}));
+  x1=lv>=4?W*.2:W/2;y1=datY-hC()/2;x2=W*.8;y2=datY-hC()/2;
+  th.x=50+Math.random()*Math.max(1,W-150);th.y=datY-hC()*.5;ch.x=50+Math.random()*Math.max(1,W-150);ch.y=-50;
+  if(lv===3){dirB=-1;boss.x=W-150;boss.y=datY-hC();play(2);}
+  else if(lv===4){banLo=3;boss.x=W/2;boss.y=datY-hC()*.725;boss.vy=0;boss.td=1;play(2);}
+  for(let i=0;i<18;i++)rst(i);nhac.play().catch(()=>{});
 }
-function padBox(b, p) {
-  return { x: b.x + p, y: b.y + p, w: Math.max(4, b.w - p*2), h: Math.max(4, b.h - p*2) };
-}
-function dau(d) { tim -= d; play(1); rst(10); }
 
-function danh(r, dmg) {
-  for (let i = 0; i < 5; i++) {
-    const c = con.at(i);
-    if (c.hp > 0) {
-      const sz = getSize(6 + i, hC());
-      if (hitBox(r, { x: c.x - sz.w/2, y: c.y - sz.h/2, w: sz.w, h: sz.h })) {
-        c.hp--; play(1);
-        if (dmg === 7) return true;
+addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
+addEventListener('mousedown',e=>{
+  if(e.button!==0||xemHd)return;nhac.play().catch(()=>{});const n=getNut(),mp={x:mouse.x,y:mouse.y,w:1,h:1};
+  if(menu){
+    if(!chon2P){if(hit(mp,n.at(0)))vaoMan(1);else if(hit(mp,n.at(1)))vaoMan(3);else if(hit(mp,n.at(2)))chon2P=1;}
+    else{if(hit(mp,n.at(0)))vaoMan(4);else if(hit(mp,n.at(1)))vaoMan(5);else if(hit(mp,n.at(2)))chon2P=0;}
+  }else if(endG){sfx.at(4).pause();sfx.at(4).currentTime=0;endG=0;menu=1;chon2P=0;cui1=0;dirK=1;khiId=0;}
+});
+addEventListener('keydown',e=>{
+  keys[e.code]=1;if(e.code==='KeyE'||(xemHd&&e.code==='Escape')){xemHd=!xemHd;return;}
+  if(menu||endG||xemHd)return;
+  if(lv===3){
+    if(e.code==='Digit1')vuKhi=1;if(e.code==='Digit2')vuKhi=2;if(e.code==='KeyC')danSung=10;
+    if(e.code==='Space'){
+      if(vuKhi===1&&sec(7)>=.0367){rst(7);rst(8);danh({x:x1+(dirK>0?10:-135),y:y1-45,w:125,h:90},10);}
+      else if(vuKhi===2&&!coDanK&&danSung>0){danSung--;play(3);coDanK=1;danTa={x:x1+dirK*68,y:y1-4,vx:dirK*18};}
+    }
+  }else if(lv>=4){
+    const wc=wC(),hc=hC();
+    if(hp1>0&&e.code==='KeyS')chem2P(14,x1,y1,dirK,{x:x2-wc/2,y:y2-hc/2,w:wc,h:hc},()=>hp2,v=>hp2=v,16);
+    if(hp2>0&&e.code==='ArrowDown')chem2P(15,x2,y2,dir2,{x:x1-wc/2,y:y1-hc/2,w:wc,h:hc},()=>hp1,v=>hp1=v,17);
+  }
+});
+addEventListener('keyup',e=>{keys[e.code]=0;});
+
+function move2P(p,dx,nhay,bucs){
+  const wc=wC(),hc=hC();
+  if(dx){p.dir=dx>0?1:-1;p.x=Math.max(wc/2,Math.min(W-wc/2,p.x+dx));}
+  if(nhay&&p.td){p.vy=-21;p.td=0;}
+  const py=p.y+hc/2;p.y+=(p.vy+=.8);p.td=0;
+  bucs.forEach(b=>{const cy=p.y+hc/2;if(p.vy>=0&&py<=b.y+12&&cy>=b.y&&p.x+wc*.3>=b.x&&p.x-wc*.3<=b.x+b.w){p.y=b.y-hc/2;p.vy=0;p.td=1;}});
+  if(p.y>=datY-hc/2){p.y=datY-hc/2;p.vy=0;p.td=1;}
+}
+
+function update(){
+  if(menu||endG||xemHd)return;if(nn&&sec(5)>=tgNN){nn=0;khiId=0;}
+  const wc=wC(),hc=hC();
+  if(lv>=4){
+    cui1=0;const bucs=getBuc();
+    if(hp1>0){const p={x:x1,y:y1,vy,dir:dirK,td:td1};move2P(p,((keys.KeyD?1:0)-(keys.KeyA?1:0))*9,keys.KeyW,bucs);x1=p.x;y1=p.y;vy=p.vy;dirK=p.dir;td1=p.td;}
+    if(hp2>0){const p={x:x2,y:y2,vy:vy2,dir:dir2,td:td2};move2P(p,((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*9,keys.ArrowUp,bucs);x2=p.x;y2=p.y;vy2=p.vy;dir2=p.dir;td2=p.td;}
+    const b1=pad({x:x1-wc/2,y:y1-hc/2,w:wc,h:hc},22),b2=pad({x:x2-wc/2,y:y2-hc/2,w:wc,h:hc},22);
+    if(lv===4){
+      const bs=getSize(5,hc*1.45);
+      if(boss.hp>0){
+        const p1=hp1>0&&(hp2<=0||Math.abs(x1-boss.x)<=Math.abs(x2-boss.x)),tx=p1?x1:x2,ty=p1?y1:y2;
+        dirB=tx>=boss.x?1:-1;
+        if(boss.td&&((ty<boss.y-45&&sec(1)>=.7)||sec(1)>=1.8)){boss.vy=-21.5;boss.td=0;rst(1);}
+        const py=boss.y+bs.h/2;boss.x+=dirB*3.4;boss.y+=(boss.vy+=.8);boss.td=0;
+        bucs.forEach(b=>{const cy=boss.y+bs.h/2;if(boss.vy>=0&&py<=b.y+12&&cy>=b.y&&boss.x+bs.w*.28>=b.x&&boss.x-bs.w*.28<=b.x+b.w){boss.y=b.y-bs.h/2;boss.vy=0;boss.td=1;}});
+        if(boss.y>=datY-bs.h/2){boss.y=datY-bs.h/2;boss.vy=0;boss.td=1;}
+        boss.x=Math.max(bs.w/2,Math.min(W-bs.w/2,boss.x));
+        const bb=pad({x:boss.x-bs.w/2,y:boss.y-bs.h/2,w:bs.w,h:bs.h},20);
+        if(hp1>0&&hit(b1,bb)&&sec(4)>=.67){hp1--;play(1);rst(4);rst(17);}
+        if(hp2>0&&hit(b2,bb)&&sec(6)>=.67){hp2--;play(1);rst(6);rst(16);}
+        if(banLo<=0&&sec(2)>=2.2){banLo=3;rst(2);}
+        if(banLo>0&&sec(3)>=.18){banLo--;play(3);banDan(3,boss.x+dirB*30,boss.y,dirB*13,hc*.35,1,1,'#000');rst(3);}
       }
-    }
-  }
-  if (boss.hp > 0) {
-    const bsz = getSize(5, hC() * 2);
-    if (hitBox(r, { x: boss.x - bsz.w/2, y: boss.y - bsz.h/2, w: bsz.w, h: bsz.h })) {
-      boss.hp -= dmg; play(1); return true;
-    }
-  }
-  return false;
-}
-
-function banDan(id, x, y, vx, hTarget, dmg, rx, tint = null) {
-  if (dan.length < 12) dan.push({ id, x, y, vx, h: hTarget, dmg, rx, rot: 0, tint });
-}
-
-function chem2P(cAtk, x, y, d, dichBox, getHpDich, setHpDich, cHit) {
-  if (sec(cAtk) < 0.25) return;
-  rst(cAtk);
-  const r = { x: x + (d > 0 ? 10 : -125), y: y - 45, w: 115, h: 90 };
-  if (lv === 5 && getHpDich() > 0 && hitBox(r, padBox(dichBox, 20))) {
-    setHpDich(getHpDich() - 1); play(1); rst(cHit);
-  }
-  if (lv === 4 && boss.hp > 0) {
-    const bsz = getSize(5, hC() * 1.45);
-    if (hitBox(r, padBox({ x: boss.x - bsz.w/2, y: boss.y - bsz.h/2, w: bsz.w, h: bsz.h }, 12))) {
-      boss.hp--; play(1);
-    }
-  }
-}
-
-function vaoMan(m) {
-  menu = chon2P = xemHd = false; endG = 0; lv = m;
-  soGai = lv === 2 ? 5 : (lv === 1 ? 3 : 0);
-  diem = daBan = dotNha = banLo = 0; dan = new Array(); tim = 20; danSung = 10;
-  vy = vy2 = goc = 0; dirB = dirK = 1; dir2 = -1; tgNN = 3;
-  trenDat = trenDat2 = true; xoay = nn = daNha = coDanK = coBoom = cuongNo = cui1 = false;
-  coBoss = (lv === 3 || lv === 4); boss.hp = (lv === 4 ? 17 : 67);
-  hp1 = hp2 = 10; con.forEach(c => c.hp = 0); khiId = 0;
-  sfx.at(4).pause(); sfx.at(4).currentTime = 0;
-  gai = Array.from({length: soGai}, (_, i) => ({ x: W * gx.at(lv - 1).at(i), y: datY - 30 }));
-  x1 = lv >= 4 ? W * 0.20 : W / 2; y1 = datY - hC() / 2;
-  x2 = W * 0.80; y2 = datY - hC() / 2;
-  th.x = 50 + Math.random() * Math.max(1, W - 150); th.y = datY - hC() * 0.5;
-  ch.x = 50 + Math.random() * Math.max(1, W - 150); ch.y = -50;
-  if (lv === 3) {
-    dirB = -1; boss.x = W - 150; boss.y = datY - hC(); play(2);
-  } else if (lv === 4) {
-    banLo = 3; boss.x = W / 2; boss.y = datY - (hC() * 1.45) / 2; boss.vy = 0; boss.td = true; play(2);
-  }
-  for (let i = 0; i < 18; i++) rst(i);
-  nhac.play().catch(()=>{});
-}
-
-window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-window.addEventListener('mousedown', e => {
-  if (e.button !== 0 || xemHd) return;
-  nhac.play().catch(()=>{});
-  const nuts = getNuts();
-  if (menu) {
-    if (!chon2P) {
-      if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts.at(0))) vaoMan(1);
-      else if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts.at(1))) vaoMan(3);
-      else if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts.at(2))) chon2P = true;
-    } else {
-      if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts.at(0))) vaoMan(4);
-      else if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts.at(1))) vaoMan(5);
-      else if (hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, nuts.at(2))) chon2P = false;
-    }
-  } else if (endG) {
-    sfx.at(4).pause(); sfx.at(4).currentTime = 0;
-    endG = 0; menu = true; chon2P = false; cui1 = false; dirK = 1; khiId = 0;
-  }
-});
-
-window.addEventListener('keydown', e => {
-  keys[e.code] = true;
-  if (e.code === 'KeyE' || (xemHd && e.code === 'Escape')) { xemHd = !xemHd; return; }
-  if (menu || endG || xemHd) return;
-  if (lv === 3) {
-    if (e.code === 'Digit1') vuKhi = 1;
-    if (e.code === 'Digit2') vuKhi = 2;
-    if (e.code === 'KeyC') danSung = 10;
-    if (e.code === 'Space') {
-      if (vuKhi === 1 && sec(7) >= 0.0367) {
-        rst(7); rst(8);
-        danh({ x: x1 + (dirK > 0 ? 10 : -135), y: y1 - 45, w: 125, h: 90 }, 10);
-      } else if (vuKhi === 2 && !coDanK && danSung > 0) {
-        danSung--; play(3); coDanK = true;
-        danTa = { x: x1 + dirK * 68, y: y1 - 4, vx: dirK * 18 };
+      dan=dan.filter(d=>{d.x+=d.vx;if(d.rx)d.rot+=.26;const s=getSize(d.id,d.h),db={x:d.x-s.w/2,y:d.y-s.h/2,w:s.w,h:s.h};let h=0;if(hp1>0&&hit(db,b1)){hp1-=d.dmg;play(1);rst(17);h=1;}else if(hp2>0&&hit(db,b2)){hp2-=d.dmg;play(1);rst(16);h=1;}return!h&&d.x>=0&&d.x<=W;});
+      if(hp1<=0&&hp2<=0){endG=9;fxStart=now();nhac.pause();play(4);}else if(boss.hp<=0){endG=3;fxStart=now();khiId=2;nhac.pause();}
+    }else if(hp1<=0||hp2<=0){endG=hp2<=0?1:2;fxStart=now();khiId=2;nhac.pause();}
+  }else{
+    let ch1=cui1?hc*.5:hc;const cy1=y1+ch1/2;cui1=!!keys.KeyS;ch1=cui1?hc*.5:hc;y1=cy1-ch1/2;
+    const dx=((keys.KeyD?1:0)-(keys.KeyA?1:0))*9;if(dx){dirK=dx>0?1:-1;x1=Math.max(wc/2,Math.min(W-wc/2,x1+dx));}
+    if((keys.KeyW||(lv<3&&keys.Space))&&td1&&!cui1){vy=-19;td1=0;}
+    y1+=(vy+=.8);if(y1>=datY-ch1/2){y1=datY-ch1/2;vy=0;td1=1;}
+    const bK=pad({x:x1-wc/2,y:y1-ch1/2,w:wc,h:ch1},cui1?8:22);
+    if(lv<3){
+      gai.forEach(g=>{if(hit(bK,{x:g.x-10,y:g.y-10,w:20,h:20})&&sec(6)>=1){dau(1);rst(6);nn=1;tgNN=1.7;khiId=1;rst(5);}});
+      ch.y+=6;if(ch.y>datY){ch.x=50+Math.random()*Math.max(1,W-150);ch.y=-50;}
+      const cs=getSize(3,hc*.42);if(hit(bK,{x:ch.x,y:ch.y,w:cs.w,h:cs.h})){play(0);diem+=5;ch.x=50+Math.random()*Math.max(1,W-150);ch.y=-50;if(diem>=100){vaoMan(lv+1);return;}}
+      if(!coBoss){
+        if(sec(0)>=10){th.x=50+Math.random()*Math.max(1,W-150);rst(0);}
+        const ts=getSize(4,hc*.5);if(hit(bK,{x:th.x,y:th.y,w:ts.w,h:ts.h})){play(2);coBoss=xoay=nn=1;tgNN=lv===2?5:3;daBan=goc=0;khiId=1;rst(1);rst(2);rst(5);dirB=x1>W/2?1:-1;boss.x=dirB>0?150:W-150;boss.y=datY-hc;}
+      }else{
+        const bs=getSize(5,hc*2);if(hit(bK,pad({x:boss.x-bs.w/2,y:boss.y-bs.h/2,w:bs.w,h:bs.h},25))&&sec(4)>=1){dau(6);rst(4);}
+        if(sec(2)>=3){daBan=goc=0;xoay=1;rst(2);}if(xoay&&(goc+=15)>=360){goc=0;xoay=0;}
+        if(daBan<6&&sec(3)>=.15){daBan++;play(3);banDan(3,boss.x,datY-45,dirB*14,hc*.35,1,1,'#000');rst(3);}
+        if(sec(1)>=(lv===2?5:3)){coBoss=0;th.x=50+Math.random()*Math.max(1,W-150);rst(0);}
       }
-    }
-  } else if (lv >= 4) {
-    const wc = wC(), hc = hC();
-    if (hp1 > 0 && e.code === 'KeyS') chem2P(14, x1, y1, dirK, {x:x2-wc/2,y:y2-hc/2,w:wc,h:hc}, () => hp2, v => hp2=v, 16);
-    if (hp2 > 0 && e.code === 'ArrowDown') chem2P(15, x2, y2, dir2, {x:x1-wc/2,y:y1-hc/2,w:wc,h:hc}, () => hp1, v => hp1=v, 17);
-  }
-});
-window.addEventListener('keyup', e => { keys[e.code] = false; });
-
-function diChuyen2P(p, dx, nhay, bucs) {
-  const wc = wC(), hc = hC();
-  if (dx) { p.dir = dx > 0 ? 1 : -1; p.x = Math.max(wc/2, Math.min(W - wc/2, p.x + dx)); }
-  if (nhay && p.td) { p.vy = -21; p.td = false; }
-  const prevY = p.y + hc / 2;
-  p.y += (p.vy += 0.8); p.td = false;
-  for (const b of bucs) {
-    const curY = p.y + hc / 2;
-    if (p.vy >= 0 && prevY <= b.y + 12 && curY >= b.y && p.x + wc*0.3 >= b.x && p.x - wc*0.3 <= b.x + b.w) {
-      p.y = b.y - hc / 2; p.vy = 0; p.td = true;
-    }
-  }
-  if (p.y >= datY - hc / 2) { p.y = datY - hc / 2; p.vy = 0; p.td = true; }
+    }else{
+      dirB=x1>=boss.x?1:-1;const song=con.filter(c=>c.hp>0).length;
+      if(boss.hp<=0&&song>0&&!cuongNo){cuongNo=1;con.forEach(c=>c.vx*=2);}
+for(let i=0;i<5;i++){const c=con.at(i);if(c.hp>0){if((i===2||cuongNo)&&c.y>=datY-hc*.5)c.vy=cuongNo?-23.5:-16.5;c.x+=c.vx;if(i===2||cuongNo)c.y+=(c.vy+=.7);if(c.y>datY-hc*.5){c.y=datY-hc*.5;c.vy=0;}if(c.x<40||c.x>W-40)c.vx=-c.vx;const s=getSize(6+i,hc);if(hit(bK,pad({x:c.x-s.w/2,y:c.y-s.h/2,w:s.w,h:s.h},12))&&sec(6)>=1){dau(cuongNo?2:dmgCon.at(i));rst(6);}}}
+const c3=con.at(3);if(c3.hp>0){if(sec(11)>=3){rst(11);banLo=cuongNo?5:1;}if(banLo>0&&sec(13)>=.12){rst(13);banLo--;const d=x1>=c3.x?1:-1;banDan(19,c3.x+d40,c3.y,d13,28,cuongNo?1.5:.5,0);}}
+const c4=con.at(4);if(c4.hp>0&&!coBoom&&sec(12)>=2.2){rst(12);coBoom=1;const d=x1>=c4.x?1:-1;boom={x:c4.x+d45,y:c4.y,vx:d12,rot:0,bounce:0};}
+if(coBoom){boom.x+=boom.vx;boom.rot+=.31;if(boom.x<25||boom.x>W-25){if(++boom.bounce===1)boom.vx=-boom.vx;else coBoom=0;}if(coBoom&&hit({x:boom.x-35,y:boom.y-35,w:70,h:70},bK)){dau(cuongNo?2:1.5);coBoom=0;}}
+const bs=getSize(5,hc2);if(song>0&&boss.hp>0&&hit(bK,pad({x:boss.x-bs.w/2,y:boss.y-bs.h/2,w:bs.w,h:bs.h},25))&&sec(4)>=1){dau(6);rst(4);}
+if(daNha&&!song){daNha=0;daBan=0;rst(3);}
+if(boss.hp>0&&!daNha&&((dotNha===0&&sec(1)>=2)||(dotNha>0&&dotNha<3&&daBan>=3))){daNha=1;dotNha++;rst(11);rst(12);for(let i=0;i<5;i++)con[i]={x:Math.max(50,Math.min(W-50,boss.x+dirB(70+i55))),y:datY-hc.5,vx:(i%2?1:-1)spd.at(i),vy:0,hp:maxHpCon.at(i)};}
+else if(boss.hp>0&&!daNha&&sec(3)>=.8){daBan++;play(3);banDan(3,boss.x,datY-45,dirB14,hc*.35,1,1,'#000');rst(3);}
+if(coDanK){danTa.x+=danTa.vx;if(danh({x:danTa.x,y:danTa.y,w:22,h:8},7)||danTa.x<0||danTa.x>W)coDanK=0;}
+if(boss.hp<=0&&!song){endG=1;fxStart=now();nn=cui1=0;khiId=2;nhac.pause();}
 }
-
-function update() {
-  if (menu || endG || xemHd) return;
-  if (nn && sec(5) >= tgNN) { nn = false; khiId = 0; }
-  const wc = wC(), hc = hC();
-
-  if (lv >= 4) {
-    cui1 = false;
-    const bucs = getBucPvp();
-    if (hp1 > 0) {
-      const p1 = { x: x1, y: y1, vy, dir: dirK, td: trenDat };
-      diChuyen2P(p1, ((keys['KeyD']?1:0) - (keys['KeyA']?1:0)) * 9, keys['KeyW'], bucs);
-      x1 = p1.x; y1 = p1.y; vy = p1.vy; dirK = p1.dir; trenDat = p1.td;
-    }
-    if (hp2 > 0) {
-      const p2 = { x: x2, y: y2, vy: vy2, dir: dir2, td: trenDat2 };
-      diChuyen2P(p2, ((keys['ArrowRight']?1:0) - (keys['ArrowLeft']?1:0)) * 9, keys['ArrowUp'], bucs);
-      x2 = p2.x; y2 = p2.y; vy2 = p2.vy; dir2 = p2.dir; trenDat2 = p2.td;
-    }
-    const b1 = padBox({x:x1-wc/2,y:y1-hc/2,w:wc,h:hc}, 22), b2 = padBox({x:x2-wc/2,y:y2-hc/2,w:wc,h:hc}, 22);
-    if (lv === 4) {
-      const bsz = getSize(5, hc * 1.45);
-      if (boss.hp > 0) {
-        const chonP1 = hp1 > 0 && (hp2 <= 0 || Math.abs(x1 - boss.x) <= Math.abs(x2 - boss.x));
-        const tx = chonP1 ? x1 : x2, ty = chonP1 ? y1 : y2;
-        dirB = tx >= boss.x ? 1 : -1;
-        if (boss.td && ((ty < boss.y - 45 && sec(1) >= 0.7) || sec(1) >= 1.8)) {
-          boss.vy = -21.5; boss.td = false; rst(1);
-        }
-        const prevYB = boss.y + bsz.h / 2;
-        boss.x += dirB * 3.4; boss.y += (boss.vy += 0.8); boss.td = false;
-        for (const b of bucs) {
-          const curYB = boss.y + bsz.h / 2;
-if (boss.vy >= 0 && prevYB <= b.y + 12 && curYB >= b.y && boss.x + bsz.w0.28 >= b.x && boss.x - bsz.w0.28 <= b.x + b.w) {
-boss.y = b.y - bsz.h / 2; boss.vy = 0; boss.td = true;
+dan=dan.filter(d=>{d.x+=d.vx;if(d.rx)d.rot+=.26;const s=getSize(d.id,d.h),h=hit({x:d.x-s.w/2,y:d.y-s.h/2,w:s.w,h:s.h},bK);if(h)dau(d.dmg);return!h&&d.x>=0&&d.x<=W;});
+if(tim<=0){tim=0;endG=2;fxStart=now();nn=cui1=0;nhac.pause();play(4);}
 }
 }
-if (boss.y >= datY - bsz.h / 2) { boss.y = datY - bsz.h / 2; boss.vy = 0; boss.td = true; }
-boss.x = Math.max(bsz.w/2, Math.min(W - bsz.w/2, boss.x));
-const bossBox = padBox({x:boss.x-bsz.w/2,y:boss.y-bsz.h/2,w:bsz.w,h:bsz.h}, 20);
-if (hp1 > 0 && hitBox(b1, bossBox) && sec(4) >= 0.67) { hp1--; play(1); rst(4); rst(17); }
-if (hp2 > 0 && hitBox(b2, bossBox) && sec(6) >= 0.67) { hp2--; play(1); rst(6); rst(16); }
-if (banLo <= 0 && sec(2) >= 2.2) { banLo = 3; rst(2); }
-if (banLo > 0 && sec(3) >= 0.18) {
-banLo--; play(3); banDan(3, boss.x + dirB * 30, boss.y, dirB * 13, hc * 0.35, 1, true, '#000'); rst(3);
+function spr(id,x,y,h,dir=1,rot=0,sy=1,tint=null){
+const img=tex.at(id);if(!img||!img.complete||!img.naturalWidth)return;const s=getSize(id,h);
+ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);ctx.scale(dir,sy);ctx.drawImage(img,-s.w/2,-s.h/2,s.w,s.h);
+if(tint){ctx.globalCompositeOperation='source-atop';ctx.fillStyle=tint;ctx.fillRect(-s.w/2,-s.h/2,s.w,s.h);}
+ctx.restore();
 }
+const hpBar=(x,y,w,hp,max,c='#DC2828',h=10)=>{ctx.fillStyle='#282828';ctx.fillRect(x-w/2,y,w,h);ctx.fillStyle=c;ctx.fillRect(x-w/2,y,wMath.max(0,hp)/max,h);};
+const txt=(s,x,y,sz,c='#FFF',ol=3,oc='#000',al='center',b=0)=>{ctx.font=${b?'bold ':''}${sz}px Arial,sans-serif;ctx.textAlign=al;ctx.textBaseline='middle';if(ol>0){ctx.lineWidth=ol2;ctx.strokeStyle=oc;ctx.strokeText(s,x,y);}ctx.fillStyle=c;ctx.fillText(s,x,y);};
+function draw(){
+ctx.save();if(!menu&&!endG&&!xemHd&&sec(10)<.18)ctx.translate((Math.random()-.5)12,(Math.random()-.5)12);
+ctx.fillStyle=(menu||lv>=4)?'#87CEEB':troi.at(Math.min(lv-1,3));ctx.fillRect(0,0,W,H);
+ctx.fillStyle='#866043';ctx.fillRect(0,datY+40,W,H-datY-40);ctx.fillStyle='#56B000';ctx.fillRect(0,datY,W,40);
+const hc=hC();
+if(menu){
+txt("KHỈ ĂN CHUỐI",W/2,H.22,68,'#FFDC28',5,'#6E3200','center',1);
+const lb=chon2P?["CO-OP (ĐẤU KHỈ VƯƠNG)","PVP","QUAY LẠI"]:["CHƠI TỪ MÀN 1","THỬ NGHIỆM (BOSS)","2 NGƯỜI CHƠI"];
+getNut().forEach((n,i)=>{const hv=hit({x:mouse.x,y:mouse.y,w:1,h:1},n);ctx.fillStyle=hv?c1.at(i):c0.at(i);ctx.fillRect(n.x,n.y,n.w,n.h);ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeRect(n.x,n.y,n.w,n.h);txt(lb.at(i),W/2,n.y+n.h/2,26,'#FFF',2,'#000','center',1);});
+}else{
+gai.forEach(g=>{ctx.beginPath();ctx.moveTo(g.x,g.y-16);ctx.lineTo(g.x-14,g.y+12);ctx.lineTo(g.x+14,g.y+12);ctx.closePath();ctx.fillStyle='#64646E';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#000';ctx.stroke();});
+if(lv>=4){
+getBuc().forEach(b=>{ctx.fillStyle='#9B5F2D';ctx.fillRect(b.x,b.y,b.w,b.h);ctx.lineWidth=3;ctx.strokeStyle='#4B280F';ctx.strokeRect(b.x,b.y,b.w,b.h);});
+if(lv===4&&boss.hp>0){spr(5,boss.x,boss.y,hc1.45,dirB);hpBar(boss.x,boss.y-hc*.725-18,140,boss.hp,17);}
+if(hp2>0){spr(0,x2,y2,hc,dir2,0,1,(!endG&&sec(16)<.2)?'rgba(255,80,80,.6)':'rgba(120,190,255,.45)');if(!endG&&sec(15)<.18)spr(15,x2+dir218,y2,42,dir2,dir21.57Math.sin(sec(15)/.18Math.PI),1,'rgba(40,130,255,.5)');}
+if(hp1>0){spr(0,x1,y1,hc,dirK,0,1,(!endG&&sec(17)<.2)?'rgba(255,80,80,.6)':null);if(!endG&&sec(14)<.18)spr(15,x1+dirK18,y1,42,dirK,dirK1.57Math.sin(sec(14)/.18Math.PI),1,'rgba(255,40,40,.5)');}
+hpBar(190,20,320,hp1,10,'#E62D2D',24);hpBar(W-190,20,320,hp2,10,'#2D87FF',24);
+}else{
+if(lv<3){if(coBoss)spr(5,boss.x,boss.y,hc2,dirB,dirBgocMath.PI/180);else spr(4,th.x+25,th.y+hc.25,hc*.5);spr(3,ch.x+20,ch.y+hc*.21,hc*.42);}
+else{if(boss.hp>0){spr(5,boss.x,boss.y,hc2,dirB);hpBar(boss.x,boss.y-hc-20,160,boss.hp,67);}for(let i=0;i<5;i++){const c=con.at(i);if(c.hp>0){const d=c.vx>=0?1:-1;spr(6+i,c.x,c.y,hc,d,0,1,cuongNo?'rgba(255,100,100,.45)':null);hpBar(c.x,c.y-hc/2-14,64,c.hp,maxHpCon.at(i));if(!(i===4&&coBoom))spr(14+i,c.x+d42,c.y,35,d);}}}
+spr(khiId,x1,y1,hc,dirK,0,cui1?.5:1,(!endG&&sec(10)<.2)?'rgba(255,80,80,.6)':null);
+if(lv===3&&!endG&&vuKhi===1&&sec(8)<.18)spr(11,x1+dirK55,y1,45,dirK,dirK1.57Math.sin(sec(8)/.18Math.PI));
+if(lv===3&&!endG&&vuKhi===2)spr(12,x1+dirK58,y1,42,-dirK);
+for(let i=0;i<10;i++){const m=tim-i2;ctx.fillStyle=m>0?'#F00':'#3C3C3C';ctx.fillRect(20+i32,20,m>0&&m<2?12m:24,24);ctx.lineWidth=2;ctx.strokeStyle='#000';ctx.strokeRect(20+i32,20,24,24);}
 }
-dan = dan.filter(d => {
-d.x += d.vx; if (d.rx) d.rot += 0.26;
-const dsz = getSize(d.id, d.h);
-const db = { x: d.x - dsz.w/2, y: d.y - dsz.h/2, w: dsz.w, h: dsz.h };
-let hit = false;
-if (hp1 > 0 && hitBox(db, b1)) { hp1 -= d.dmg; play(1); rst(17); hit = true; }
-else if (hp2 > 0 && hitBox(db, b2)) { hp2 -= d.dmg; play(1); rst(16); hit = true; }
-return !hit && d.x >= 0 && d.x <= W;
-});
-if (hp1 <= 0 && hp2 <= 0) { endG = 9; fxStart = now(); nhac.pause(); play(4); }
-else if (boss.hp <= 0) { endG = 3; fxStart = now(); khiId = 2; nhac.pause(); }
-} else if (hp1 <= 0 || hp2 <= 0) {
-endG = hp2 <= 0 ? 1 : 2; fxStart = now(); khiId = 2; nhac.pause();
+dan.forEach(d=>spr(d.id,d.x,d.y,d.h,d.vx>=0?1:-1,d.rot,1,d.tint));
+if(coDanK){ctx.fillStyle='#FF0';ctx.fillRect(danTa.x,danTa.y,22,8);}if(coBoom)spr(18,boom.x,boom.y,50,1,boom.rot);
+const col=lv===3?'#FFF':'#000';
+if(lv===4){txt(CO-OP: KHỈ VƯƠNG ${Math.max(0,boss.hp)}/17 MÁU,W-20,32,24,'#000',0,'#000','right',1);txt("2 người hợp sức hạ Khỉ Vương!",W-20,62,22,'#000',0,'#000','right');}
+else if(lv===5)txt("CHẾ ĐỘ PVP",W-20,64,24,'#000',0,'#000','right',1);
+else if(lv<3){txt(Màn chơi: ${lv},W-20,32,26,col,0,'#000','right',1);txt(Điểm: ${diem},W-20,64,26,col,0,'#000','right',1);}
+else{txt(BOSS | MÁU: ${Math.max(0,boss.hp)},W-20,32,26,col,0,'#000','right',1);txt(Vũ khí: ${vuKhi===1?'Kiếm Netherite':'Sniper '+danSung+'/10 (C)'},W-20,64,24,col,0,'#000','right');}
 }
-} else {
-let curH1 = cui1 ? hc * 0.5 : hc;
-const chanY1 = y1 + curH1 / 2;
-cui1 = !!keys['KeyS'];
-curH1 = cui1 ? hc * 0.5 : hc;
-y1 = chanY1 - curH1 / 2;
-const dx = ((keys['KeyD']?1:0) - (keys['KeyA']?1:0)) * 9;
-if (dx) { dirK = dx > 0 ? 1 : -1; x1 = Math.max(wc/2, Math.min(W - wc/2, x1 + dx)); }
-if ((keys['KeyW'] || (lv < 3 && keys['Space'])) && trenDat && !cui1) { vy = -19; trenDat = false; }
-y1 += (vy += 0.8);
-if (y1 >= datY - curH1 / 2) { y1 = datY - curH1 / 2; vy = 0; trenDat = true; }
-const bK = padBox({ x: x1 - wc/2, y: y1 - curH1/2, w: wc, h: curH1 }, cui1 ? 8 : 22);
-if (lv < 3) {
-for (const g of gai) {
-if (hitBox(bK, { x: g.x - 10, y: g.y - 10, w: 20, h: 20 }) && sec(6) >= 1) {
-dau(1); rst(6); nn = true; tgNN = 1.7; khiId = 1; rst(5);
+txt("Nhấn phím (E) để xem hướng dẫn",20,H-25,20,'#FFF',2,'#000','left');
+if(xemHd){
+ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,W,H);ctx.fillStyle='rgba(25,32,48,.95)';ctx.fillRect(W/2-410,H/2-200,820,400);ctx.lineWidth=4;ctx.strokeStyle='#FFD732';ctx.strokeRect(W/2-410,H/2-200,820,400);
+["=== HƯỚNG DẪN ĐIỀU KHIỂN (Nhấn E để đóng) ===","- Màn 1-2: A/D di chuyển | W / Space nhảy | S cúi né đạn","- Màn 3 (BOSS): A/D đi | W nhảy | S cúi | 1 Kiếm Netherite | 2 Sniper | Space đánh | C nạp","- 2 Người CO-OP: P1 (A/D, W, S chém) & P2 (Mũi tên, Xuống chém) cùng diệt BOSS","- 2 Người PVP: P1 đấu P2 trên các bậc nhảy"].forEach((l,i)=>txt(l,W/2,H/2-120+i55,20,i===0?'#FFD732':'#FFF',0,'#000','center',i===0));
 }
-}
-ch.y += 6;
-if (ch.y > datY) { ch.x = 50 + Math.random() * Math.max(1, W - 150); ch.y = -50; }
-const csz = getSize(3, hc * 0.42);
-if (hitBox(bK, { x: ch.x, y: ch.y, w: csz.w, h: csz.h })) {
-play(0); diem += 5; ch.x = 50 + Math.random() * Math.max(1, W - 150); ch.y = -50;
-if (diem >= 100) { vaoMan(lv + 1); return; }
-}
-if (!coBoss) {
-if (sec(0) >= 10) { th.x = 50 + Math.random() * Math.max(1, W - 150); rst(0); }
-const tsz = getSize(4, hc * 0.5);
-if (hitBox(bK, { x: th.x, y: th.y, w: tsz.w, h: tsz.h })) {
-play(2); coBoss = xoay = nn = true; tgNN = lv === 2 ? 5 : 3; daBan = goc = 0; khiId = 1;
-rst(1); rst(2); rst(5); dirB = x1 > W / 2 ? 1 : -1;
-boss.x = dirB > 0 ? 150 : W - 150; boss.y = datY - hc;
-}
-} else {
-const bsz = getSize(5, hc * 2);
-if (hitBox(bK, padBox({x:boss.x-bsz.w/2,y:boss.y-bsz.h/2,w:bsz.w,h:bsz.h}, 25)) && sec(4) >= 1) { dau(6); rst(4); }
-if (sec(2) >= 3) { daBan = goc = 0; xoay = true; rst(2); }
-if (xoay && (goc += 15) >= 360) { goc = 0; xoay = false; }
-if (daBan < 6 && sec(3) >= 0.15) {
-daBan++; play(3); banDan(3, boss.x, datY - 45, dirB * 14, hc * 0.35, 1, true, '#000'); rst(3);
-}
-if (sec(1) >= (lv === 2 ? 5 : 3)) { coBoss = false; th.x = 50 + Math.random() * Math.max(1, W - 150); rst(0); }
-}
-} else {
-dirB = x1 >= boss.x ? 1 : -1;
-const conSong = con.filter(c => c.hp > 0).length;
-if (boss.hp <= 0 && conSong > 0 && !cuongNo) { cuongNo = true; con.forEach(c => c.vx *= 2); }
-for (let i = 0; i < 5; i++) {
-const ci = con.at(i);
-if (ci.hp > 0) {
-if ((i === 2 || cuongNo) && ci.y >= datY - hc * 0.5) ci.vy = cuongNo ? -23.5 : -16.5;
-ci.x += ci.vx;
-if (i === 2 || cuongNo) ci.y += (ci.vy += 0.7);
-if (ci.y > datY - hc * 0.5) { ci.y = datY - hc * 0.5; ci.vy = 0; }
-if (ci.x < 40 || ci.x > W - 40) ci.vx = -ci.vx;
-const csz = getSize(6 + i, hc);
-if (hitBox(bK, padBox({x:ci.x-csz.w/2,y:ci.y-csz.h/2,w:csz.w,h:csz.h}, 12)) && sec(6) >= 1) {
-dau(cuongNo ? 2 : dmgCon.at(i)); rst(6);
-}
-}
-}
-const c3 = con.at(3);
-if (c3.hp > 0) {
-if (sec(11) >= 3) { rst(11); banLo = cuongNo ? 5 : 1; }
-if (banLo > 0 && sec(13) >= 0.12) {
-rst(13); banLo--; const d = x1 >= c3.x ? 1 : -1;
-banDan(19, c3.x + d * 40, c3.y, d * 13, 28, cuongNo ? 1.5 : 0.5, false);
-}
-}
-const c4 = con.at(4);
-if (c4.hp > 0 && !coBoom && sec(12) >= 2.2) {
-rst(12); coBoom = true; const d = x1 >= c4.x ? 1 : -1;
-boom = { x: c4.x + d * 45, y: c4.y, vx: d * 12, rot: 0, bounce: 0 };
-}
-if (coBoom) {
-boom.x += boom.vx; boom.rot += 0.31;
-if (boom.x < 25 || boom.x > W - 25) { if (++boom.bounce === 1) boom.vx = -boom.vx; else coBoom = false; }
-if (coBoom && hitBox({x:boom.x-35,y:boom.y-35,w:70,h:70}, bK)) { dau(cuongNo ? 2 : 1.5); coBoom = false; }
-}
-const bsz = getSize(5, hc * 2);
-if (conSong > 0 && boss.hp > 0 && hitBox(bK, padBox({x:boss.x-bsz.w/2,y:boss.y-bsz.h/2,w:bsz.w,h:bsz.h}, 25)) && sec(4) >= 1) { dau(6); rst(4); }
-if (daNha && !conSong) { daNha = false; daBan = 0; rst(3); }
-if (boss.hp > 0 && !daNha && ((dotNha === 0 && sec(1) >= 2) || (dotNha > 0 && dotNha < 3 && daBan >= 3))) {
-daNha = true; dotNha++; rst(11); rst(12);
-for (let i = 0; i < 5; i++) {
-con[i] = { x: Math.max(50, Math.min(W - 50, boss.x + dirB * (70 + i * 55))), y: datY - hc * 0.5, vx: (i % 2 ? 1 : -1) * spd.at(i), vy: 0, hp: maxHpCon.at(i) };
-}
-} else if (boss.hp > 0 && !daNha && sec(3) >= 0.8) {
-daBan++; play(3); banDan(3, boss.x, datY - 45, dirB * 14, hc * 0.35, 1, true, '#000'); rst(3);
-}
-if (coDanK) {
-danTa.x += danTa.vx;
-if (danh({x:danTa.x,y:danTa.y,w:22,h:8}, 7) || danTa.x < 0 || danTa.x > W) coDanK = false;
-}
-if (boss.hp <= 0 && !conSong) { endG = 1; fxStart = now(); nn = false; cui1 = false; khiId = 2; nhac.pause(); }
-}
-dan = dan.filter(d => {
-d.x += d.vx; if (d.rx) d.rot += 0.26;
-const dsz = getSize(d.id, d.h);
-const hit = hitBox({ x: d.x - dsz.w/2, y: d.y - dsz.h/2, w: dsz.w, h: dsz.h }, bK);
-if (hit) dau(d.dmg);
-return !hit && d.x >= 0 && d.x <= W;
-});
-if (tim <= 0) { tim = 0; endG = 2; fxStart = now(); nn = false; cui1 = false; nhac.pause(); play(4); }
-}
-}
-function drawSpr(id, x, y, h, dir = 1, rot = 0, scaleY = 1, tint = null) {
-const img = tex.at(id); if (!img || !img.complete || !img.naturalWidth) return;
-const sz = getSize(id, h);
-ctx.save();
-ctx.translate(x, y);
-if (rot) ctx.rotate(rot);
-ctx.scale(dir, scaleY);
-ctx.drawImage(img, -sz.w / 2, -sz.h / 2, sz.w, sz.h);
-if (tint) {
-ctx.globalCompositeOperation = 'source-atop';
-ctx.fillStyle = tint;
-ctx.fillRect(-sz.w / 2, -sz.h / 2, sz.w, sz.h);
+if(endG){
+ctx.restore();const winG=lv===5?endG<=2:(lv===4?endG===3:endG===1),bg=tex.at(winG?2:13);
+if(bg&&bg.complete)ctx.drawImage(bg,0,0,W,H);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,0,W,H);
+const t=now()-fxStart,sc=winG?1+.06Math.sin(t5):1;
+const msg=(lv===5&&endG<=2)?NGƯỜI CHƠI ${endG} THẮNG!:(winG?"BẠN THẮNG!":"GÀ QUÁ, THUA RỒI");
+const col=(lv===5&&endG===2)?'#46AFFF':(winG?'#FFDC28':'#EB3737');
+ctx.save();ctx.translate(W/2,H/2-40+(winG?8Math.sin(t4):0));ctx.scale(sc,sc);txt(msg,0,0,72,col,6,winG?'#783700':'#3C0000','center',1);ctx.restore();
+txt("Nhấn chuột để về trang chủ",W/2,H/2+50,30,'#FFF',3);return;
 }
 ctx.restore();
 }
-function drawHP(x, y, w, hp, maxHp, col = '#DC2828', h = 10) {
-ctx.fillStyle = '#282828'; ctx.fillRect(x - w / 2, y, w, h);
-ctx.fillStyle = col; ctx.fillRect(x - w / 2, y, w * Math.max(0, hp) / maxHp, h);
-}
-function drawTxt(s, x, y, sz, col = '#FFF', ol = 3, oc = '#000', align = 'center', bold = false) {
-ctx.font = ${bold ? 'bold ' : ''}${sz}px Arial, sans-serif;
-ctx.textAlign = align; ctx.textBaseline = 'middle';
-if (ol > 0) { ctx.lineWidth = ol * 2; ctx.strokeStyle = oc; ctx.strokeText(s, x, y); }
-ctx.fillStyle = col; ctx.fillText(s, x, y);
-}
-function draw() {
-ctx.save();
-if (!menu && !endG && !xemHd && sec(10) < 0.18) ctx.translate((Math.random()-0.5)*12, (Math.random()-0.5)*12);
-ctx.fillStyle = (menu || lv >= 4) ? '#87CEEB' : troi.at(Math.min(lv - 1, 3));
-ctx.fillRect(0, 0, W, H);
-ctx.fillStyle = '#866043'; ctx.fillRect(0, datY + 40, W, H - datY - 40);
-ctx.fillStyle = '#56B000'; ctx.fillRect(0, datY, W, 40);
-const hc = hC();
-if (menu) {
-drawTxt("MONKEY EAT BANANA", W / 2, H * 0.22, 68, '#FFDC28', 5, '#6E3200', 'center', true);
-const nuts = getNuts();
-const labels = chon2P ? new Array("CO-OP (VS KHI VUONG)", "PVP (2 DOI)", "QUAY LAI") : new Array("CHOI (TU LEVEL 1)", "THU NGHIEM (BOSS LEVEL)", "2 PLAYERS");
-nuts.forEach((n, i) => {
-const hov = hitBox({x:mouse.x,y:mouse.y,w:1,h:1}, n);
-ctx.fillStyle = hov ? c1.at(i) : c0.at(i); ctx.fillRect(n.x, n.y, n.w, n.h);
-ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.strokeRect(n.x, n.y, n.w, n.h);
-drawTxt(labels.at(i), W / 2, n.y + n.h / 2, 26, '#FFF', 2, '#000', 'center', true);
-});
-} else {
-for (const g of gai) {
-ctx.beginPath(); ctx.moveTo(g.x, g.y - 16); ctx.lineTo(g.x - 14, g.y + 12); ctx.lineTo(g.x + 14, g.y + 12); ctx.closePath();
-ctx.fillStyle = '#64646E'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke();
-}
-if (lv >= 4) {
-for (const b of getBucPvp()) {
-ctx.fillStyle = '#9B5F2D'; ctx.fillRect(b.x, b.y, b.w, b.h);
-ctx.lineWidth = 3; ctx.strokeStyle = '#4B280F'; ctx.strokeRect(b.x, b.y, b.w, b.h);
-}
-if (lv === 4 && boss.hp > 0) {
-drawSpr(5, boss.x, boss.y, hc * 1.45, dirB);
-drawHP(boss.x, boss.y - hc * 0.725 - 18, 140, boss.hp, 17);
-}
-if (hp2 > 0) {
-drawSpr(0, x2, y2, hc, dir2, 0, 1, (!endG && sec(16) < 0.2) ? 'rgba(255,80,80,0.6)' : 'rgba(120,190,255,0.45)');
-if (!endG && sec(15) < 0.18) drawSpr(15, x2 + dir2 * 18, y2, 42, dir2, dir2 * 1.57 * Math.sin(sec(15)/0.18Math.PI), 1, 'rgba(40,130,255,0.5)');
-}
-if (hp1 > 0) {
-drawSpr(0, x1, y1, hc, dirK, 0, 1, (!endG && sec(17) < 0.2) ? 'rgba(255,80,80,0.6)' : null);
-if (!endG && sec(14) < 0.18) drawSpr(15, x1 + dirK * 18, y1, 42, dirK, dirK * 1.57 * Math.sin(sec(14)/0.18Math.PI), 1, 'rgba(255,40,40,0.5)');
-}
-drawHP(190, 20, 320, hp1, 10, '#E62D2D', 24); drawHP(W - 190, 20, 320, hp2, 10, '#2D87FF', 24);
-} else {
-if (lv < 3) {
-if (coBoss) drawSpr(5, boss.x, boss.y, hc * 2, dirB, dirB * goc * Math.PI / 180);
-else drawSpr(4, th.x + 25, th.y + hc * 0.25, hc * 0.5);
-drawSpr(3, ch.x + 20, ch.y + hc * 0.21, hc * 0.42);
-} else {
-if (boss.hp > 0) { drawSpr(5, boss.x, boss.y, hc * 2, dirB); drawHP(boss.x, boss.y - hc - 20, 160, boss.hp, 67); }
-for (let i = 0; i < 5; i++) {
-const ci = con.at(i);
-if (ci.hp > 0) {
-const d = ci.vx >= 0 ? 1 : -1;
-drawSpr(6 + i, ci.x, ci.y, hc, d, 0, 1, cuongNo ? 'rgba(255,100,100,0.45)' : null);
-drawHP(ci.x, ci.y - hc/2 - 14, 64, ci.hp, maxHpCon.at(i));
-if (!(i === 4 && coBoom)) drawSpr(14 + i, ci.x + d * 42, ci.y, 35, d);
-}
-}
-}
-drawSpr(khiId, x1, y1, hc, dirK, 0, cui1 ? 0.5 : 1, (!endG && sec(10) < 0.2) ? 'rgba(255,80,80,0.6)' : null);
-if (lv === 3 && !endG && vuKhi === 1 && sec(8) < 0.18) drawSpr(11, x1 + dirK * 55, y1, 45, dirK, dirK * 1.57 * Math.sin(sec(8)/0.18*Math.PI));
-if (lv === 3 && !endG && vuKhi === 2) drawSpr(12, x1 + dirK * 58, y1, 42, -dirK);
-for (let i = 0; i < 10; i++) {
-const m = tim - i * 2;
-ctx.fillStyle = m > 0 ? '#FF0000' : '#3C3C3C';
-ctx.fillRect(20 + i * 32, 20, m > 0 && m < 2 ? 12 * m : 24, 24);
-ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.strokeRect(20 + i * 32, 20, 24, 24);
-}
-}
-for (const d of dan) drawSpr(d.id, d.x, d.y, d.h, d.vx >= 0 ? 1 : -1, d.rot, 1, d.tint);
-if (coDanK) { ctx.fillStyle = '#FF0'; ctx.fillRect(danTa.x, danTa.y, 22, 8); }
-if (coBoom) drawSpr(18, boom.x, boom.y, 50, 1, boom.rot);
-const hudCol = lv === 3 ? '#FFF' : '#000';
-if (lv === 4) { drawTxt(CO-OP: KHI VUONG ${Math.max(0, boss.hp)}/17 HP, W - 20, 32, 24, '#000', 0, '#000', 'right', true); drawTxt("2P hop suc giet Khi Vuong!", W - 20, 62, 22, '#000', 0, '#000', 'right'); }
-else if (lv === 5) { drawTxt("PVP MODE: 2 DOI", W - 20, 64, 24, '#000', 0, '#000', 'right', true); }
-else if (lv < 3) { drawTxt(Level: ${lv}, W - 20, 32, 26, hudCol, 0, '#000', 'right', true); drawTxt(Diem: ${diem}, W - 20, 64, 26, hudCol, 0, '#000', 'right', true); }
-else { drawTxt(BOSS LEVEL | HP: ${Math.max(0, boss.hp)}, W - 20, 32, 26, hudCol, 0, '#000', 'right', true); drawTxt(Vu khi: ${vuKhi === 1 ? 'Kiem' : 'Sung ' + danSung + '/10 (C)'}, W - 20, 64, 24, hudCol, 0, '#000', 'right'); }
-}
-drawTxt("Nhan (E) de xem huong dan phim", 20, H - 25, 20, '#FFF', 2, '#000', 'left');
-if (xemHd) {
-ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, H);
-ctx.fillStyle = 'rgba(25,32,48,0.95)'; ctx.fillRect(W/2 - 390, H/2 - 200, 780, 400);
-ctx.lineWidth = 4; ctx.strokeStyle = '#FFD732'; ctx.strokeRect(W/2 - 390, H/2 - 200, 780, 400);
-const lines = new Array(
-"=== HUONG DAN DIEU KHIEN (Nhan (E) de dong) ===",
-"- Level 1-2: A/D di | W / Space nhay | S cui ne dan",
-"- Level 3 (Boss): A/D di | W nhay | S cui | 1 Kiem | 2 Sung | Space danh | C nap dan",
-"- 2 Players CO-OP: P1 (A/D, W, S chem) & P2 (Mui ten, Xuong chem) cung giet Khi Vuong",
-"- 2 Players PVP: P1 vs P2 danh nhau tren cac bac nhay"
-);
-lines.forEach((l, i) => drawTxt(l, W / 2, H / 2 - 120 + i * 55, 22, i === 0 ? '#FFD732' : '#FFF', 0, '#000', 'center', i === 0));
-}
-if (endG) {
-ctx.restore();
-const thangG = lv === 5 ? endG <= 2 : (lv === 4 ? endG === 3 : endG === 1);
-const bg = tex.at(thangG ? 2 : 13);
-if (bg && bg.complete) ctx.drawImage(bg, 0, 0, W, H);
-ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, H);
-const t = now() - fxStart, sc = thangG ? 1 + 0.06 * Math.sin(t * 5) : 1;
-const msg = (lv === 5 && endG <= 2) ? PLAYER ${endG} WIN! : (thangG ? "YOU WIN!" : "YOU LOSE");
-const col = (lv === 5 && endG === 2) ? '#46AFFF' : (thangG ? '#FFDC28' : '#EB3737');
-ctx.save(); ctx.translate(W / 2, H / 2 - 40 + (thangG ? 8 * Math.sin(t * 4) : 0)); ctx.scale(sc, sc);
-drawTxt(msg, 0, 0, 88, col, 6, thangG ? '#783700' : '#3C0000', 'center', true);
-ctx.restore();
-drawTxt("Click chuot de ve trang chu", W / 2, H / 2 + 50, 30, '#FFF', 3);
-return;
-}
-ctx.restore();
-}
-function loop() { update(); draw(); requestAnimationFrame(loop); }
-loop();
+const loop=()=>{update();draw();requestAnimationFrame(loop);};loop();
+</script>
+</body>
+</html>
